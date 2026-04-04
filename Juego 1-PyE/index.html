@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Casino Royal: La Falacia del Jugador</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="casino-container">
+        <header>
+            <h1>La Falacia del Jugador</h1>
+            <p class="tagline">"Si ha pasado muchas veces, es menos probable que vuelva a pasar." — <strong>EL MITO</strong></p>
+        </header>
+
+        <main class="game-grid">
+            <!-- Game Interaction Area -->
+            <section class="game-card toss-area">
+                <div class="coin-container">
+                    <div id="coin" class="coin">
+                        <div class="side heads"><span>CARA</span></div>
+                        <div class="side tails"><span>CRUZ</span></div>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <div class="selection-group">
+                        <p>¿Qué crees que caerá?</p>
+                        <div class="choice-buttons">
+                            <button id="chooseHeads" class="choice-btn active" data-choice="cara">CARA</button>
+                            <button id="chooseTails" class="choice-btn" data-choice="cruz">CRUZ</button>
+                        </div>
+                    </div>
+                    <div class="action-buttons">
+                        <button id="tossOnce" class="action-btn primary">Lanzar Moneda</button>
+                        <button id="tossMulti" class="action-btn secondary">Lanzar 20 Veces</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Real-time Stats -->
+            <aside class="stats-panel">
+                <div class="game-card stat-card">
+                    <h3>Estadísticas Generales</h3>
+                    <div class="stat-row">
+                        <span>Total Lanzamientos:</span>
+                        <span id="totalTosses" class="value">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>Caras:</span>
+                        <span id="headsCount" class="value">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>Cruces:</span>
+                        <span id="tailsCount" class="value">0</span>
+                    </div>
+                    <hr>
+                    <div class="stat-row">
+                        <span>Tus Aciertos:</span>
+                        <span id="userHits" class="value">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>Precisión:</span>
+                        <span id="accuracy" class="value">0%</span>
+                    </div>
+                </div>
+
+                <div class="game-card probability-card">
+                    <h3>Balance de Probabilidades</h3>
+                    <div class="bar-container">
+                        <div class="bar-labels">
+                            <span>CARA</span>
+                            <span id="headsPercent">50%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div id="probabilityFill" class="fill" style="width: 50%;"></div>
+                        </div>
+                        <div class="bar-labels bottom">
+                            <span>CRUZ</span>
+                            <span id="tailsPercent">50%</span>
+                        </div>
+                    </div>
+                    <p class="prob-note">Meta Ideal: 50% / 50%</p>
+                </div>
+            </aside>
+
+            <!-- History Section -->
+            <section class="game-card history-section">
+                <h3>Historial Reciente</h3>
+                <div id="historyLog" class="history-log">
+                    <p class="empty-msg">Realiza un lanzamiento para ver el historial...</p>
+                </div>
+            </section>
+
+            <!-- Educational Content -->
+            <section class="game-card theory-section">
+                <h3>¿Por qué es un mito?</h3>
+                <div class="theory-grid">
+                    <div class="theory-item">
+                        <h4>Independencia de Eventos</h4>
+                        <p>La moneda no tiene memoria. El resultado de un lanzamiento anterior no afecta físicamente al siguiente.</p>
+                    </div>
+                    <div class="theory-item">
+                        <h4>Probabilidad Constante</h4>
+                        <p>Cada lanzamiento es siempre un evento 50/50, sin importar si han salido 10 caras seguidas.</p>
+                    </div>
+                    <div class="theory-item debunk-fact">
+                        <h4>Mito Roto</h4>
+                        <p id="debunkMessage">A medida que lanzas más veces, verás que la proporción tiende a equilibrarse al 50%, demostrando que no hay rachas "obligadas" a romperse.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <footer>
+            <p>&copy; 2026 Casino Royal - Simulador Educativo de Probabilidad</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

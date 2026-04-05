@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contagio en el Salón - El Casino de la Salud</title>
+    <style>
+        :root {
+            --casino-green: #0b3d0b;
+            --casino-gold: #ffd700;
+            --casino-red: #8b0000;
+            --text-light: #f5f5f5;
+            --accent-gold: #e5c100;
+            --card-bg: rgba(0, 0, 0, 0.7);
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--casino-green);
+            background-image: radial-gradient(circle, #1a5e1a 0%, #0b3d0b 100%);
+            color: var(--text-light);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--casino-gold);
+            padding-bottom: 10px;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        h1 {
+            font-family: 'Georgia', serif;
+            color: var(--casino-gold);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .game-container {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        #classroom {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+            background: var(--card-bg);
+            padding: 20px;
+            border: 3px solid var(--casino-gold);
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+        }
+
+        .person {
+            aspect-ratio: 1;
+            background-color: #444;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            border: 2px solid transparent;
+        }
+
+        .person:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 10px var(--casino-gold);
+        }
+
+        .person::after {
+            content: '';
+            width: 60%;
+            height: 60%;
+            background-color: #888;
+            border-radius: 50%;
+        }
+
+        .person.healthy::after { background-color: #4caf50; }
+        .person.infected {
+            animation: pulse 1.5s infinite;
+            border-color: var(--casino-red);
+        }
+        .person.infected::after { background-color: var(--casino-red); }
+        
+        .person.bet {
+            border: 3px solid var(--casino-gold);
+            box-shadow: 0 0 15px var(--casino-gold);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(139, 0, 0, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 10px 10px rgba(139, 0, 0, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(139, 0, 0, 0); }
+        }
+
+        .panel {
+            background: var(--card-bg);
+            padding: 20px;
+            border: 2px solid var(--casino-gold);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .stats-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+        }
+
+        .tokens-count {
+            font-size: 24px;
+            color: var(--casino-gold);
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--casino-gold);
+        }
+
+        button {
+            background-color: var(--casino-gold);
+            color: var(--casino-green);
+            border: none;
+            padding: 12px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background 0.3s;
+            text-transform: uppercase;
+        }
+
+        button:hover {
+            background-color: var(--accent-gold);
+        }
+
+        button:disabled {
+            background-color: #666;
+            cursor: not-allowed;
+        }
+
+        .explanation-section {
+            margin-top: 40px;
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 5px solid var(--casino-gold);
+            max-width: 800px;
+            line-height: 1.6;
+        }
+
+        .explanation-section h2 {
+            color: var(--casino-gold);
+            margin-top: 0;
+        }
+
+        .myth {
+            color: var(--casino-red);
+            font-style: italic;
+            font-weight: bold;
+        }
+
+        .fact {
+            color: #4caf50;
+            font-weight: bold;
+        }
+
+        .message {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: bold;
+            min-height: 20px;
+        }
+
+        .win { background: rgba(76, 175, 80, 0.3); border: 1px solid #4caf50; }
+        .lose { background: rgba(139, 0, 0, 0.3); border: 1px solid var(--casino-red); }
+
+        @media (max-width: 768px) {
+            .game-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Contagio en el Salón</h1>
+    <p>¿Crees en el azar o en el contacto? Haz tu apuesta.</p>
+</header>
+
+<div class="game-container">
+    <div id="classroom">
+        <!-- Generado por JS -->
+    </div>
+
+    <div class="panel">
+        <div class="stats-item">
+            <span>Tus Fichas:</span>
+            <span class="tokens-count" id="token-display">100</span>
+        </div>
+
+        <div class="control-group">
+            <label for="prob">Prob. Contagio: <span id="prob-val">30%</span></label>
+            <input type="range" id="prob" min="10" max="100" value="30">
+        </div>
+
+        <div class="control-group">
+            <label for="contacts">Máx. Contagiados/Ronda: <span id="contacts-val">2</span></label>
+            <input type="range" id="contacts" min="1" max="5" value="2">
+        </div>
+
+        <div id="game-message" class="message">Selecciona a quién crees que se contagiará</div>
+
+        <button id="next-round">Siguiente Ronda (Apostar 10)</button>
+        <button id="reset-game" style="background: transparent; color: white; border: 1px solid white; margin-top: 10px;">Reiniciar Juego</button>
+    </div>
+</div>
+
+<div class="explanation-section">
+    <h2>Demostración Estadística</h2>
+    <p><span class="myth">Mito:</span> "Un contagio ocurre al azar y no depende del contacto."</p>
+    <p>Al jugar, habrás notado que apostar por alguien lejos del foco de infección es una pérdida segura de fichas. Esto se debe a que el contagio es un <strong>Evento Dependiente</strong>.</p>
+    <p>En términos de <strong>Probabilidad Condicional</strong>, definimos:</p>
+    <p style="background: #222; padding: 10px; border-radius: 5px; font-family: monospace;">
+        P(Contagio | Contacto) > 0 <br>
+        P(Contagio | Sin Contacto) ≈ 0
+    </p>
+    <p>Si el mito fuera cierto, cualquier persona en el salón tendría la misma probabilidad de enfermar (P=k), independientemente de quién esté a su lado. El juego demuestra que la probabilidad real de contagio está condicionada a la proximidad, rompiendo la ilusión de independencia aleatoria.</p>
+</div>
+
+<script>
+    const GRID_SIZE = 6;
+    const classroom = document.getElementById('classroom');
+    const tokenDisplay = document.getElementById('token-display');
+    const probSlider = document.getElementById('prob');
+    const probVal = document.getElementById('prob-val');
+    const contactsSlider = document.getElementById('contacts');
+    const contactsVal = document.getElementById('contacts-val');
+    const nextBtn = document.getElementById('next-round');
+    const resetBtn = document.getElementById('reset-game');
+    const messageDisplay = document.getElementById('game-message');
+
+    let students = [];
+    let tokens = 100;
+    let selectedIds = new Set();
+
+    class Student {
+        constructor(id, x, y) {
+            this.id = id;
+            this.x = x;
+            this.y = y;
+            this.status = 'healthy'; // healthy, infected
+            this.element = this.createElement();
+        }
+
+        createElement() {
+            const div = document.createElement('div');
+            div.className = 'person healthy';
+            div.dataset.id = this.id;
+            div.onclick = () => selectPerson(this.id);
+            return div;
+        }
+
+        updateView() {
+            this.element.className = `person ${this.status} ${selectedIds.has(this.id) ? 'bet' : ''}`;
+        }
+    }
+
+    function initGame() {
+        classroom.innerHTML = '';
+        students = [];
+        tokens = 100;
+        selectedIds.clear();
+        updateUI();
+
+        for (let i = 0; i < GRID_SIZE * GRID_SIZE; i++) {
+            const x = i % GRID_SIZE;
+            const y = Math.floor(i / GRID_SIZE);
+            const student = new Student(i, x, y);
+            students.push(student);
+            classroom.appendChild(student.element);
+        }
+
+        const zeroIndex = Math.floor(Math.random() * students.length);
+        students[zeroIndex].status = 'infected';
+        students[zeroIndex].updateView();
+        
+        messageDisplay.innerText = "Selecciona tus candidatos (máx. según contactos)";
+        messageDisplay.className = "message";
+        nextBtn.disabled = false;
+    }
+
+    function selectPerson(id) {
+        if (students[id].status === 'infected') return;
+        
+        const maxContacts = parseInt(contactsSlider.value);
+        
+        if (selectedIds.has(id)) {
+            selectedIds.delete(id);
+        } else {
+            if (selectedIds.size >= maxContacts) {
+                messageDisplay.innerText = `Solo puedes apostar a ${maxContacts} personas esta ronda.`;
+                messageDisplay.className = "message lose";
+                return;
+            }
+            selectedIds.add(id);
+        }
+        
+        students.forEach(s => s.updateView());
+        messageDisplay.innerText = `Has seleccionado ${selectedIds.size} estudiantes.`;
+        messageDisplay.className = "message";
+    }
+
+    function getNeighbors(index) {
+        const neighbors = [];
+        const s = students[index];
+        const possible = [
+            {x: s.x-1, y: s.y}, {x: s.x+1, y: s.y},
+            {x: s.x, y: s.y-1}, {x: s.x, y: s.y+1},
+            {x: s.x-1, y: s.y-1}, {x: s.x+1, y: s.y+1},
+            {x: s.x-1, y: s.y+1}, {x: s.x+1, y: s.y-1}
+        ];
+
+        possible.forEach(p => {
+            if (p.x >= 0 && p.x < GRID_SIZE && p.y >= 0 && p.y < GRID_SIZE) {
+                const nIndex = p.y * GRID_SIZE + p.x;
+                neighbors.push(nIndex);
+            }
+        });
+        return neighbors;
+    }
+
+    function playRound() {
+        if (selectedIds.size === 0) {
+            alert("Debes seleccionar al menos a un estudiante para apostar.");
+            return;
+        }
+
+        const cost = selectedIds.size * 10;
+        if (tokens < cost) {
+            messageDisplay.innerText = `Fichas insuficientes. Necesitas ${cost} y tienes ${tokens}.`;
+            messageDisplay.className = "message lose";
+            return;
+        }
+
+        const currentInfected = students.filter(s => s.status === 'infected').map(s => s.id);
+        const candidates = new Set();
+
+        currentInfected.forEach(idx => {
+            const neighbors = getNeighbors(idx);
+            neighbors.forEach(nIdx => {
+                if (students[nIdx].status === 'healthy') {
+                    candidates.add(nIdx);
+                }
+            });
+        });
+
+        // Solo si llegamos aquí (sin errores de getNeighbors), restamos las fichas
+        tokens -= cost;
+
+        const prob = parseInt(probSlider.value) / 100;
+        const maxContacts = parseInt(contactsSlider.value);
+        let newlyInfectedCount = 0;
+        let hits = 0;
+
+        const candidatesArr = Array.from(candidates).sort(() => Math.random() - 0.5);
+
+        candidatesArr.forEach(nIdx => {
+            if (newlyInfectedCount < maxContacts) {
+                if (Math.random() < prob) {
+                    students[nIdx].status = 'infected';
+                    newlyInfectedCount++;
+                    if (selectedIds.has(nIdx)) hits++;
+                }
+            }
+        });
+
+        if (hits > 0) {
+            const gain = hits * 20;
+            tokens += gain;
+            messageDisplay.innerText = `¡ACERTASTE ${hits}! Ganaste ${gain} fichas.`;
+            messageDisplay.className = "message win";
+        } else {
+            messageDisplay.innerText = "PERDISTE. Ninguno de tus elegidos se contagió.";
+            messageDisplay.className = "message lose";
+        }
+
+        selectedIds.clear();
+        students.forEach(s => s.updateView());
+        updateUI();
+
+        if (students.every(s => s.status === 'infected')) {
+            alert("¡Todo el salón se ha contagiado! El juego ha terminado.");
+            nextBtn.disabled = true;
+        }
+    }
+
+    function updateUI() {
+        tokenDisplay.innerText = tokens;
+        probVal.innerText = probSlider.value + "%";
+        contactsVal.innerText = contactsSlider.value;
+    }
+
+    probSlider.oninput = updateUI;
+    contactsSlider.oninput = updateUI;
+    nextBtn.onclick = playRound;
+    resetBtn.onclick = initGame;
+
+    // Iniciar
+    initGame();
+
+</script>
+
+</body>
+</html>
